@@ -170,8 +170,7 @@
           (mainlandQr ? '<img src="' + esc(mainlandQr) + '" alt="i口岸小程序码" style="width:180px;height:180px;max-width:60vw;border-radius:12px;background:#fff;padding:8px;">' +
             '<div class="th-note">长按识别</div>' : '') +
           '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px;">' +
-          '<button id="th-copy-mini" class="Button Button--primary">复制「i口岸」</button>' +
-          '<a class="Button" href="weixin://">打开微信</a>' +
+          '<button id="th-copy-mini" class="Button Button--primary">复制「i口岸」并打开微信</button>' +
           '<span id="th-copy-msg"></span></div></div>'
         : '') +
       '<div class="th-card"><div class="th-card-title">香港侧排队</div><div id="th-border-list">加载中…</div></div>' +
@@ -218,7 +217,7 @@
     };
     var copyMini = document.getElementById('th-copy-mini');
     if (copyMini) copyMini.onclick = function () {
-      function done() { document.getElementById('th-copy-msg').textContent = '已复制'; }
+      function done() { document.getElementById('th-copy-msg').textContent = '已复制'; window.location.href = 'weixin://'; }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('i口岸').then(done, done);
       else {
         var ta = document.createElement('textarea');

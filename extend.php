@@ -11,7 +11,7 @@ return [
         ->default('leungking-travel-helper.route_enabled', '1')
         ->default('leungking-travel-helper.border_enabled', '1')
         ->default('leungking-travel-helper.mainland_enabled', '1')
-        ->default('leungking-travel-helper.mainland_qr_url', 'https://ka.sz.gov.cn/theme/images/index_qrcode/iqrcode.png')
+        ->default('leungking-travel-helper.mainland_qr_url', '/assets/travel/iqrcode.jpg')
         ->default('leungking-travel-helper.amap_enabled', '1')
         ->default('leungking-travel-helper.amap_key', '')
         ->default('leungking-travel-helper.tencent_enabled', '1')

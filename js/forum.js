@@ -74,9 +74,9 @@
     var r = nextTrains();
     var body;
     if (r.now < r.first) {
-      body = '<div class="th-next-empty">今日首班 ' + fmt(r.first) + '，之后约每 ' + r.headway + ' 分钟一班</div>';
+      body = '<div class="th-next-empty">首班 ' + fmt(r.first) + '</div>';
     } else if (!r.next.length) {
-      body = '<div class="th-next-empty">今日已收车，明日首班 ' + fmt(r.first) + '</div>';
+      body = '<div class="th-next-empty">已收车 · 明日首班 ' + fmt(r.first) + '</div>';
     } else {
       body = '<div class="th-next-list">' + r.next.map(function (d, i) {
         var wait = Math.max(0, Math.round(d - r.now));
@@ -85,8 +85,7 @@
       }).join('') + '</div>';
     }
     el.innerHTML = '<div class="th-card-title">' + esc(station) + (dir ? ' · ' + esc(dir) : '') + '</div>' + body +
-      '<div class="th-note">首班 ' + fmt(r.first) + ' · 末班 ' + fmt(r.last) + ' · 当前约每 ' + r.headway + ' 分钟一班</div>' +
-      '<div class="th-note">计划时刻，非实时；延误与临时调整以深圳地铁官方为准。</div>';
+      '<div class="th-note">首班 ' + fmt(r.first) + ' · 末班 ' + fmt(r.last) + ' · 约每 ' + r.headway + ' 分钟 · 计划时刻</div>';
   }
   function planHtml(p) {
     var segs = (p.segments || []).map(function (s) {
@@ -111,6 +110,7 @@
     var borderOn = String(attr('travelBorderEnabled')) !== '0';
     var mainlandOn = String(attr('travelMainlandEnabled')) !== '0';
     var mainlandQr = attr('travelMainlandQrUrl');
+    if (!mainlandQr || mainlandQr.indexOf('ka.sz.gov.cn') !== -1) mainlandQr = '/assets/travel/iqrcode.jpg';
     if (!document.getElementById('th-style')) {
       var st = document.createElement('style'); st.id = 'th-style';
       st.textContent =
@@ -157,25 +157,24 @@
       '<div class="th-card"><div class="th-card-title">地铁公交路线</div>' +
       '<div>出发：' + esc(origin) + '</div>' +
       '<div class="th-chips">' + CHIPS.map(function (c, i) { return '<button class="th-chip" data-chip="' + i + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
-      '<div class="th-row"><input id="th-dest" placeholder="输入目的地，如 深圳湾公园"><button id="th-go" class="Button Button--primary">查询</button></div>' +
+      '<div class="th-row"><input id="th-dest" placeholder="目的地"><button id="th-go" class="Button Button--primary">查询</button></div>' +
       '<div id="th-result"></div>' +
-      '<div class="th-note">结果仅供参考，以官方为准。</div></div>' +
+      '</div>' +
       '<div class="th-card"><div class="th-card-title">铁路与航班</div><div class="th-links">' +
       '<a class="Button" href="https://www.12306.cn" target="_blank" rel="noopener">铁路 12306</a>' +
       '<a class="Button" href="https://www.szairport.com" target="_blank" rel="noopener">深圳机场</a>' +
       '</div></div></div>' +
       '<div id="th-pane-border" style="display:' + (routeOn ? 'none' : 'block') + ';">' +
-      '<div class="th-card"><div class="th-card-title">口岸通关排队</div><div id="th-border-list">加载中…</div>' +
-      '<div class="th-note">香港入境事务处开放数据，仅港方一侧排队等级，非精确分钟。</div></div>' +
       (mainlandOn
-        ? '<div class="th-card"><h2 style="font-size:18px;margin-top:0;">大陆侧实况</h2>' +
-          '<p style="line-height:1.9;margin:0 0 12px;">大陆侧排队与口岸实况在微信小程序「i口岸」，网页无法直达：微信里长按小程序码识别进入；微信外复制小程序名后打开微信，搜索粘贴即可进入。</p>' +
-          (mainlandQr ? '<div style="text-align:center;margin:0 0 12px;"><img src="' + esc(mainlandQr) + '" alt="i口岸小程序码" style="width:180px;max-width:60vw;height:auto;border-radius:12px;background:#fff;padding:8px;"></div>' : '') +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-          '<button id="th-copy-mini" class="Button Button--primary">复制小程序名「i口岸」</button>' +
+        ? '<div class="th-card" style="text-align:center;"><div class="th-card-title">大陆侧「i口岸」</div>' +
+          (mainlandQr ? '<img src="' + esc(mainlandQr) + '" alt="i口岸小程序码" style="width:180px;height:180px;max-width:60vw;border-radius:12px;background:#fff;padding:8px;">' +
+            '<div class="th-note">长按识别</div>' : '') +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:12px;">' +
+          '<button id="th-copy-mini" class="Button Button--primary">复制「i口岸」</button>' +
           '<a class="Button" href="weixin://">打开微信</a>' +
           '<span id="th-copy-msg"></span></div></div>'
         : '') +
+      '<div class="th-card"><div class="th-card-title">香港侧排队</div><div id="th-border-list">加载中…</div></div>' +
       '</div>';
     app.appendChild(wrap);
     var nextEl = document.getElementById('th-next');
@@ -198,12 +197,12 @@
       var q = '/api/hooey/travel/route?dest=' + encodeURIComponent(dest);
       if (lng != null) q += '&lng=' + lng + '&lat=' + lat;
       fetch(q).then(function (r) { return r.json(); }).then(function (j) {
-        if (j.error === 'no_key') { box.innerHTML = '<div class="th-note">路线查询待管理员填入地图 Key 后开通，下三班与口岸不受影响。</div>'; return; }
-        if (j.error === 'rate_limited') { box.innerHTML = '<div class="th-note">查询太频繁，请稍后再试。</div>'; return; }
-        if (!j.plans || !j.plans.length) { box.innerHTML = '<div class="th-note">没查到路线，换个目的地试试。</div>'; return; }
+        if (j.error === 'no_key') { box.innerHTML = '<div class="th-note">路线查询未开通</div>'; return; }
+        if (j.error === 'rate_limited') { box.innerHTML = '<div class="th-note">查询太频繁</div>'; return; }
+        if (!j.plans || !j.plans.length) { box.innerHTML = '<div class="th-note">没查到路线</div>'; return; }
         box.innerHTML = j.plans.map(planHtml).join('') +
           '<div class="th-note">数据来源：' + esc(j.provider || '') + '</div>';
-      }).catch(function () { box.innerHTML = '<div class="th-note">查询失败，请重试。</div>'; });
+      }).catch(function () { box.innerHTML = '<div class="th-note">查询失败</div>'; });
     }
     wrap.querySelectorAll('[data-chip]').forEach(function (btn) {
       btn.onclick = function () {
@@ -219,7 +218,7 @@
     };
     var copyMini = document.getElementById('th-copy-mini');
     if (copyMini) copyMini.onclick = function () {
-      function done() { document.getElementById('th-copy-msg').textContent = '小程序名已复制，打开微信搜索粘贴。'; }
+      function done() { document.getElementById('th-copy-msg').textContent = '已复制'; }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('i口岸').then(done, done);
       else {
         var ta = document.createElement('textarea');
@@ -233,14 +232,14 @@
       if (borderLoaded) return; borderLoaded = true;
       var box = document.getElementById('th-border-list');
       fetch('/api/hooey/travel/border').then(function (r) { return r.json(); }).then(function (j) {
-        if (!j.points || !j.points.length) { box.innerHTML = '<div class="th-note">口岸数据暂时取不到，请稍后再试。</div>'; return; }
+        if (!j.points || !j.points.length) { box.innerHTML = '<div class="th-note">口岸数据取不到</div>'; return; }
         var colors = { green: '#16a34a', yellow: '#d97706', red: '#dc2626', grey: '#888' };
         box.innerHTML = '<div class="th-border-grid">' + j.points.map(function (p) {
           return '<div class="th-border"><div><span class="th-dot" style="background:' + (colors[p.level] || colors.grey) + ';"></span><strong>' + esc(p.name) + '</strong></div>' +
             '<div class="th-note">' + esc(p.label || '') + (p.detail ? '<br>' + esc(p.detail) : '') + (p.hours ? '<br>开放 ' + esc(p.hours) : '') + '</div></div>';
         }).join('') + '</div>' +
         (j.updated ? '<div class="th-note">更新时间：' + esc(j.updated) + '</div>' : '');
-      }).catch(function () { box.innerHTML = '<div class="th-note">口岸数据暂时取不到，请稍后再试。</div>'; });
+      }).catch(function () { box.innerHTML = '<div class="th-note">口岸数据取不到</div>'; });
     }
     if (!routeOn && borderOn) loadBorder();
   }

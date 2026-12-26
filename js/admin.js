@@ -8,7 +8,7 @@
       .registerSetting(S('route_enabled', 'bool', '开启路线规划', '地铁公交合并查询页签。'))
       .registerSetting(S('border_enabled', 'bool', '开启口岸通关', '香港入境处开放数据口岸排队页签。'))
       .registerSetting(S('mainland_enabled', 'bool', '开启大陆侧实况入口', '口岸页大陆侧小程序入口卡片（复制名称/长按码图）。'))
-      .registerSetting(S('mainland_qr_url', 'text', '大陆侧小程序码图片地址', '默认深圳市口岸办官网 i口岸 小程序码；可上传码图到站点后填图片地址替换，留空则只显示复制入口。'))
+      .registerSetting(S('mainland_qr_url', 'text', '大陆侧小程序码图片地址', '本站 /assets/travel/iqrcode.jpg，可填其它图片地址替换。'))
       .registerSetting(S('amap_enabled', 'bool', '启用高德', '高德 Web 服务路线规划。'))
       .registerSetting(S('amap_key', 'text', '高德 Web 服务 Key', '高德开放平台应用的 Web 服务 Key。只存服务器后台，不下发前端。'))
       .registerSetting(S('tencent_enabled', 'bool', '启用腾讯', '腾讯位置服务 WebServiceAPI 路线规划。'))

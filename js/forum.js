@@ -109,6 +109,8 @@
     var origin = attr('travelOriginName') || '出发地';
     var routeOn = String(attr('travelRouteEnabled')) !== '0';
     var borderOn = String(attr('travelBorderEnabled')) !== '0';
+    var mainlandOn = String(attr('travelMainlandEnabled')) !== '0';
+    var mainlandQr = attr('travelMainlandQrUrl');
     if (!document.getElementById('th-style')) {
       var st = document.createElement('style'); st.id = 'th-style';
       st.textContent =
@@ -164,7 +166,17 @@
       '</div></div></div>' +
       '<div id="th-pane-border" style="display:' + (routeOn ? 'none' : 'block') + ';">' +
       '<div class="th-card"><div class="th-card-title">口岸通关排队</div><div id="th-border-list">加载中…</div>' +
-      '<div class="th-note">香港入境事务处开放数据，仅港方一侧排队等级，非精确分钟。</div></div></div>';
+      '<div class="th-note">香港入境事务处开放数据，仅港方一侧排队等级，非精确分钟。</div></div>' +
+      (mainlandOn
+        ? '<div class="th-card"><h2 style="font-size:18px;margin-top:0;">大陆侧实况</h2>' +
+          '<p style="line-height:1.9;margin:0 0 12px;">大陆侧排队与口岸实况在微信小程序「i口岸」，网页无法直达：微信里长按小程序码识别进入；微信外复制小程序名后打开微信，搜索粘贴即可进入。</p>' +
+          (mainlandQr ? '<div style="text-align:center;margin:0 0 12px;"><img src="' + esc(mainlandQr) + '" alt="i口岸小程序码" style="width:180px;max-width:60vw;height:auto;border-radius:12px;background:#fff;padding:8px;"></div>' : '') +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
+          '<button id="th-copy-mini" class="Button Button--primary">复制小程序名「i口岸」</button>' +
+          '<a class="Button" href="weixin://">打开微信</a>' +
+          '<span id="th-copy-msg"></span></div></div>'
+        : '') +
+      '</div>';
     app.appendChild(wrap);
     var nextEl = document.getElementById('th-next');
     if (nextEl) { renderNext(nextEl); setInterval(function () { if (document.body.contains(nextEl)) renderNext(nextEl); }, 30000); }
@@ -204,6 +216,17 @@
     if (go) go.onclick = function () {
       var v = document.getElementById('th-dest').value.trim();
       if (v) query(v);
+    };
+    var copyMini = document.getElementById('th-copy-mini');
+    if (copyMini) copyMini.onclick = function () {
+      function done() { document.getElementById('th-copy-msg').textContent = '小程序名已复制，打开微信搜索粘贴。'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('i口岸').then(done, done);
+      else {
+        var ta = document.createElement('textarea');
+        ta.value = 'i口岸'; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        ta.remove(); done();
+      }
     };
     var borderLoaded = false;
     function loadBorder() {

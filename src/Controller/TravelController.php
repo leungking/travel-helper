@@ -150,7 +150,7 @@ class TravelController implements RequestHandlerInterface
             $segs = []; $legs = 0;
             foreach ($t['segments'] ?? [] as $s) {
                 if (!empty($s['walking']['distance']) && (float) $s['walking']['distance'] > 30) {
-                    $segs[] = ['type' => 'walk', 'distance' => $this->fmtDist((float) $s['walking']['distance'])];
+                    $segs[] = ['type' => 'walk', 'distance' => $this->fmtDist((float) $s['walking']['distance']), 'duration' => max(1, (int) round(((float) ($s['walking']['duration'] ?? 0)) / 60))];
                 }
                 $line = $s['bus']['buslines'][0] ?? null;
                 if ($line) {
@@ -210,7 +210,7 @@ class TravelController implements RequestHandlerInterface
                 if (($s['mode'] ?? '') === 'WALKING') {
                     $walk += (float) ($s['distance'] ?? 0);
                     if ((float) ($s['distance'] ?? 0) > 30) {
-                        $segs[] = ['type' => 'walk', 'distance' => $this->fmtDist((float) $s['distance'])];
+                        $segs[] = ['type' => 'walk', 'distance' => $this->fmtDist((float) $s['distance']), 'duration' => max(1, (int) round((float) ($s['duration'] ?? 0)))];
                     }
                 } elseif (($s['mode'] ?? '') === 'TRANSIT') {
                     $line = $s['lines'][0] ?? null;

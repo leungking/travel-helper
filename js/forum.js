@@ -89,7 +89,7 @@
   }
   function planHtml(p) {
     var segs = (p.segments || []).map(function (s) {
-      if (s.type === 'walk') return '<li>步行 ' + esc(s.distance || '') + (s.to ? ' 至 ' + esc(s.to) : '') + '</li>';
+      if (s.type === 'walk') return '<li>步行 ' + esc(s.distance || '') + (s.duration ? ' · 约 ' + esc(s.duration) + ' 分钟' : '') + (s.to ? ' 至 ' + esc(s.to) : '') + '</li>';
       return '<li><strong>' + esc(s.line || '') + '</strong> ' + esc(s.from || '') + ' → ' + esc(s.to || '') +
         (s.stops ? '（' + esc(s.stops) + '站）' : '') + '</li>';
     }).join('');

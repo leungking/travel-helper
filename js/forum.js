@@ -73,7 +73,9 @@
     var dir = attr('travelDirectionName') || '';
     var r = nextTrains();
     var body;
-    if (!r.next.length) {
+    if (r.now < r.first) {
+      body = '<div class="th-next-empty">今日首班 ' + fmt(r.first) + '，之后约每 ' + r.headway + ' 分钟一班</div>';
+    } else if (!r.next.length) {
       body = '<div class="th-next-empty">今日已收车，明日首班 ' + fmt(r.first) + '</div>';
     } else {
       body = '<div class="th-next-list">' + r.next.map(function (d, i) {

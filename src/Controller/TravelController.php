@@ -97,7 +97,8 @@ class TravelController implements RequestHandlerInterface
         }
         if (!$providers) return new JsonResponse(['error' => 'no_key', 'plans' => []]);
         $ttl = max(1, (int) $this->get('cache_minutes', '60'));
-        $cacheKey = 'route|'.$dest.'|'.$lng.'|'.$lat.'|'.$providers[0]['name'];
+        [$olng, $olat] = $this->origin();
+        $cacheKey = 'route|'.$dest.'|'.$lng.'|'.$lat.'|'.$providers[0]['name'].'|'.$olng.','.$olat;
         if ($hit = $this->cacheGet($cacheKey, $ttl)) return new JsonResponse($hit);
         if ($this->rateLimited($request)) return new JsonResponse(['error' => 'rate_limited', 'plans' => []], 429);
         foreach ($providers as $p) {

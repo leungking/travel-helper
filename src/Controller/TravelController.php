@@ -37,7 +37,7 @@ class TravelController implements RequestHandlerInterface
     }
     private function cacheDir(): string
     {
-        $dir = dirname(__DIR__, 4).'/storage/travel-helper';
+        $dir = dirname(__DIR__, 5).'/storage/travel-helper';
         if (!is_dir($dir)) @mkdir($dir, 0775, true);
         if (!is_dir($dir) || !is_writable($dir)) $dir = sys_get_temp_dir().'/travel-helper';
         if (!is_dir($dir)) @mkdir($dir, 0775, true);

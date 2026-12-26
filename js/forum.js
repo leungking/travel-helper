@@ -238,7 +238,7 @@
           return '<div class="th-border"><div><span class="th-dot" style="background:' + (colors[p.level] || colors.grey) + ';"></span><strong>' + esc(p.name) + '</strong></div>' +
             '<div class="th-note">' + esc(p.label || '') + (p.detail ? '<br>' + esc(p.detail) : '') + (p.hours ? '<br>开放 ' + esc(p.hours) : '') + '</div></div>';
         }).join('') + '</div>' +
-        (j.updated ? '<div class="th-note">更新时间：' + esc(j.updated) + '</div>' : '');
+        (j.updated ? '<div class="th-note">更新：' + esc(j.updated) + '</div>' : '');
       }).catch(function () { box.innerHTML = '<div class="th-note">口岸数据取不到</div>'; });
     }
     if (!routeOn && borderOn) loadBorder();

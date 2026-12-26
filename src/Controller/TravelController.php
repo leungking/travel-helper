@@ -244,8 +244,8 @@ class TravelController implements RequestHandlerInterface
             $stale = $this->cacheGet('border', 24 * 60);
             return new JsonResponse($stale ?: ['points' => []]);
         }
-        $levels = [0 => ['green', '畅顺（一般少于30分钟）'], 1 => ['yellow', '繁忙（一般少于45分钟）'],
-            2 => ['red', '非常繁忙（一般45分钟或以上）'], 4 => ['grey', '系统维护'], 99 => ['grey', '非服务时间']];
+        $levels = [0 => ['green', '畅顺 <30分钟'], 1 => ['yellow', '繁忙 <45分钟'],
+            2 => ['red', '非常繁忙 ≥45分钟'], 4 => ['grey', '系统维护'], 99 => ['grey', '非服务时间']];
         $points = [];
         foreach (self::BORDER_POINTS as $code => [$name, $hours]) {
             $arr = $j[$code]['arrQueue'] ?? null;
@@ -253,9 +253,13 @@ class TravelController implements RequestHandlerInterface
             if ($arr === null) continue;
             [$level, $label] = $levels[(int) $arr] ?? ['grey', '未知'];
             $depLabel = isset($levels[(int) $dep]) ? $levels[(int) $dep][1] : '未知';
+            $rank = fn ($v) => [0 => 0, 1 => 1, 2 => 2, 4 => 3, 99 => 4][(int) $v] ?? 3;
             $points[] = ['code' => $code, 'name' => $name, 'level' => $level,
-                'label' => '入境香港：'.$label, 'detail' => '出境香港：'.$depLabel, 'hours' => $hours];
+                'label' => '入境香港：'.$label, 'detail' => '出境香港：'.$depLabel, 'hours' => $hours,
+                '_rank' => min($rank($arr), $rank($dep))];
         }
+        usort($points, fn ($a, $b) => $a['_rank'] <=> $b['_rank']);
+        foreach ($points as &$pt) unset($pt['_rank']);
         $out = ['points' => $points, 'updated' => date('Y-m-d H:i', time() + 8 * 3600 - (int) date('Z'))];
         if ($points) $this->cachePut('border', $out);
         return new JsonResponse($out);

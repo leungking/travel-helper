@@ -165,6 +165,7 @@
       '<a class="Button" href="https://www.szairport.com" target="_blank" rel="noopener">深圳机场</a>' +
       '</div></div></div>' +
       '<div id="th-pane-border" style="display:' + (routeOn ? 'none' : 'block') + ';">' +
+      '<div class="th-card"><div class="th-card-title">香港侧排队 <span class="th-note">数据来源：香港入境事务处</span></div><div id="th-border-list">加载中…</div></div>' +
       (mainlandOn
         ? '<div class="th-card" style="text-align:center;"><div class="th-card-title">大陆侧「i口岸」</div>' +
           (mainlandQr ? '<img src="' + esc(mainlandQr) + '" alt="i口岸小程序码" style="width:180px;height:180px;max-width:60vw;border-radius:12px;background:#fff;padding:8px;">' +
@@ -173,7 +174,6 @@
           '<button id="th-copy-mini" class="Button Button--primary">复制「i口岸」并打开微信</button>' +
           '<span id="th-copy-msg"></span></div></div>'
         : '') +
-      '<div class="th-card"><div class="th-card-title">香港侧排队</div><div id="th-border-list">加载中…</div></div>' +
       '</div>';
     app.appendChild(wrap);
     var nextEl = document.getElementById('th-next');
